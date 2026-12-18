@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lange nødder</title>
-<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden; spiller man en sang fejlfrit, skriver man sit navn på en top 30-tavle over fejlfrie sange. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
+<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden; fejlfrie sange tælles sammen. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -63,6 +63,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:
 .keys{text-align:center;color:#c9a89a;font-size:14px;padding-bottom:28px}
 kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;border-bottom-width:3px;border-radius:6px;padding:1px 7px;margin:0 2px}
 [hidden]{display:none!important}
+.board.solo{grid-template-columns:minmax(0,1fr);max-width:520px;text-align:center}
 .board{max-width:1100px;margin:0 auto 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
 @media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
 .card{background:#2c1424;border:2px solid #4a2236;border-radius:20px;padding:20px}
@@ -123,15 +124,15 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
 </div>
 
 <section class="wrap">
- <div class="board">
+ <div class="board solo">
   <div class="card">
    <h2>Fejlfrie sange</h2>
-   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så kommer du på tavlen.</p>
+   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så tæller den med her.</p>
    <div class="big" id="total">0</div>
    <p id="totalTxt">fejlfrie sange i alt</p>
    <p class="note" id="where"></p>
   </div>
-  <div class="card">
+  <div class="card" id="topCard" hidden>
    <h2>Top 30</h2>
    <ol class="top" id="top"><li class="empty" style="grid-template-columns:1fr">Ingen fejlfrie runder endnu – bliv den første!</li></ol>
   </div>
@@ -336,18 +337,21 @@ function confetti(){
   document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}
 }
 let wonSong=null;
+const NAMES=false; // navne + top 30 slået fra indtil videre
 function finish(){
  const s=SONGS[learning.song],err=learning.err;learning=null;
  if(err===0){
   say(`<strong>Fejlfri!</strong> Du spillede ${esc(s.name)} uden en eneste fejl.`);
   confetti();P.forEach(p=>{p.v+=200*(Math.random()<.5?-1:1);p.sv+=120});
   [0,2,4,7].forEach((n,k)=>setTimeout(()=>sound(n),k*130));
-  wonSong=s.name;document.getElementById('winTxt').textContent=`${s.name} – helt uden fejl. Nødderne bukker.`;
+  wonSong=s.name;
+  if(!NAMES){saveWin('');return;}
+  document.getElementById('winTxt').textContent=`${s.name} – helt uden fejl. Nødderne bukker.`;
   const w=document.getElementById('win');w.hidden=false;const inp=document.getElementById('who');
   try{inp.value=localStorage.getItem('ln-name')||''}catch(e){}
   setTimeout(()=>inp.focus(),50);
  }else{
-  say(`Færdig – men med <strong>${err} fejl</strong>. Kun fejlfrie runder kommer på tavlen. Prøv igen!`);
+  say(`Færdig – men med <strong>${err} fejl</strong>. Kun fejlfrie runder tæller. Prøv igen!`);
  }
 }
 document.getElementById('learn').onclick=()=>{stop();audio();learning={song:+sel.value,i:0,err:0};showNext();};
@@ -385,7 +389,7 @@ if(CFG.supabaseUrl&&CFG.supabaseKey){
    drawBoard(+total,list);
   },
   async add(w){
-   const r=await fetch(base+'ln_wins',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({name:w.name,song:w.song})});
+   const r=await fetch(base+'ln_wins',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({name:w.name||'Anonym',song:w.song})});
    if(!r.ok)throw new Error('save');
   }
  };
@@ -406,7 +410,7 @@ if(CFG.supabaseUrl&&CFG.supabaseKey){
 }
 async function saveWin(name){
  const w={name:name.slice(0,24),song:wonSong,t:Date.now()};
- try{localStorage.setItem('ln-name',w.name)}catch(e){}
+ if(w.name)try{localStorage.setItem('ln-name',w.name)}catch(e){}
  if(remote){
   try{await remote.add(w);await remote.load();return true}
   catch(e){say('Kunne ikke nå den fælles tavle – prøv igen om lidt.');return false}
