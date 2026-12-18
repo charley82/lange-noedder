@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lange nødder</title>
-<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
+<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden; spiller man en sang fejlfrit, skriver man sit navn på en top 30-tavle over fejlfrie sange. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -62,8 +62,35 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:
 .status strong{color:var(--gold)}
 .keys{text-align:center;color:#c9a89a;font-size:14px;padding-bottom:28px}
 kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;border-bottom-width:3px;border-radius:6px;padding:1px 7px;margin:0 2px}
+[hidden]{display:none!important}
+.board{max-width:1100px;margin:0 auto 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.card{background:#2c1424;border:2px solid #4a2236;border-radius:20px;padding:20px}
+.card h2{font:400 26px/1.1 "Luckiest Guy",sans-serif;color:var(--gold);margin:0 0 6px;letter-spacing:.5px}
+.card p{margin:0 0 12px;color:#e8cdbd}
+.big{font:400 64px/1 "Luckiest Guy",sans-serif;color:var(--mint)}
+.top{list-style:none;margin:0;padding:0;counter-reset:r}
+.top li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #4a2236}
+.top li::before{counter-increment:r;content:counter(r);font:400 18px "Luckiest Guy",sans-serif;color:#c9a89a;text-align:center}
+.top li:nth-child(1)::before{color:var(--gold);font-size:24px}.top li:nth-child(2)::before{color:#e2e2e2;font-size:21px}.top li:nth-child(3)::before{color:#e0965a;font-size:20px}
+.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .ct{font:400 20px "Luckiest Guy",sans-serif;color:var(--gold)}
+.top .ct small{font:600 12px Nunito,sans-serif;color:#c9a89a;margin-left:4px}
+.empty{color:#c9a89a;font-style:italic}
+.win{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1d0d1ccc;padding:16px}
+.win .card{max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px #000a}
+.win h2{font-size:44px}
+.win input{font:700 18px Nunito,sans-serif;width:100%;min-height:48px;border-radius:12px;border:2px solid #6b3a4c;background:#1d0d1c;color:var(--ink);padding:0 14px;margin:6px 0 12px}
+.win input:focus-visible{outline:3px solid var(--gold)}
+.win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.errs{display:inline-block;font:400 18px "Luckiest Guy",sans-serif;color:#ff6b6b;margin-left:6px}
+.man.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:25;pointer-events:none;animation:drop linear forwards}
+@keyframes drop{to{transform:translateY(105vh) rotate(720deg)}}
+.note{font-size:13px;color:#a98c80;margin-top:10px}
 @media(max-width:600px){.band{padding:38px 8% 4px;gap:0}.tag{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.snow{display:none}.leg.kick,.man.joy .arms{animation:none}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.leg.kick,.man.joy .arms,.man.shake{animation:none}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -92,6 +119,32 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
  </div>
  <p class="status" id="status">Klik med musen på et ben for at starte lyden.</p>
  <p class="keys">Kun musen – klik på benene. Tonerne går fra C til C, fra venstre mod højre.</p>
+</div>
+
+<section class="wrap">
+ <div class="board">
+  <div class="card">
+   <h2>Fejlfrie sange</h2>
+   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så kommer du på tavlen.</p>
+   <div class="big" id="total">0</div>
+   <p id="totalTxt">fejlfrie sange i alt</p>
+   <p class="note" id="where"></p>
+  </div>
+  <div class="card">
+   <h2>Top 30</h2>
+   <ol class="top" id="top"><li class="empty" style="grid-template-columns:1fr">Ingen fejlfrie runder endnu – bliv den første!</li></ol>
+  </div>
+ </div>
+</section>
+
+<div class="win" id="win" hidden>
+ <form class="card" id="winForm">
+  <h2>Fejlfri!</h2>
+  <p id="winTxt"></p>
+  <label for="who">Skriv dit navn til tavlen</label>
+  <input id="who" maxlength="24" autocomplete="nickname" required>
+  <div class="row"><button type="submit">Gem på tavlen</button><button type="button" class="ghost" id="skip">Spring over</button></div>
+ </form>
 </div>
 
 <script>
@@ -259,16 +312,88 @@ document.getElementById('play').onclick=()=>{
 };
 function showNext(){
  clearNext();const s=SONGS[learning.song];
- if(learning.i>=s.n.length){say(`Flot! Du spillede <strong>${s.name}</strong> med nødderne.`);learning=null;return;}
+ if(learning.i>=s.n.length){finish();return;}
  const n=s.n[learning.i][0];band.querySelector(`.leg[data-n="${n}"]`).classList.add('next');
- say(`Tone ${learning.i+1} af ${s.n.length}: tryk på det gule ben – <strong>${NOTES[n]}</strong>`);
+ say(`Tone ${learning.i+1} af ${s.n.length}: tryk på det gule ben – <strong>${NOTES[n]}</strong>`+(learning.err?`<span class="errs">${learning.err} fejl</span>`:''));
+}
+function buzz(){
+ if(!ctx)return;const t=ctx.currentTime+.02,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.linearRampToValueAtTime(90,t+.35);
+ g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(master);o.start(t);o.stop(t+.45);
 }
 function checkLearn(n){
  const s=SONGS[learning.song];
- if(s.n[learning.i][0]===n){learning.i++;showNext();}
+ if(s.n[learning.i][0]===n){learning.i++;showNext();return;}
+ learning.err++;buzz();
+ const m=els[n>>1].m;m.classList.remove('shake');void m.getBoundingClientRect();m.classList.add('shake');
+ showNext();
 }
-document.getElementById('learn').onclick=()=>{stop();audio();learning={song:+sel.value,i:0};showNext();};
+function confetti(){
+ if(reduce)return;const cols=['#ffc23d','#5fe0b8','#ff5a5a','#9b5de5','#fff'];
+ for(let k=0;k<70;k++){const c=document.createElement('i');c.className='confetti';
+  c.style.left=Math.random()*100+'vw';c.style.background=cols[k%5];c.style.animationDuration=(1.8+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.5+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}
+}
+let wonSong=null;
+function finish(){
+ const s=SONGS[learning.song],err=learning.err;learning=null;
+ if(err===0){
+  say(`<strong>Fejlfri!</strong> Du spillede ${esc(s.name)} uden en eneste fejl.`);
+  confetti();P.forEach(p=>{p.v+=200*(Math.random()<.5?-1:1);p.sv+=120});
+  [0,2,4,7].forEach((n,k)=>setTimeout(()=>sound(n),k*130));
+  wonSong=s.name;document.getElementById('winTxt').textContent=`${s.name} – helt uden fejl. Nødderne bukker.`;
+  const w=document.getElementById('win');w.hidden=false;const inp=document.getElementById('who');
+  try{inp.value=localStorage.getItem('ln-name')||''}catch(e){}
+  setTimeout(()=>inp.focus(),50);
+ }else{
+  say(`Færdig – men med <strong>${err} fejl</strong>. Kun fejlfrie runder kommer på tavlen. Prøv igen!`);
+ }
+}
+document.getElementById('learn').onclick=()=>{stop();audio();learning={song:+sel.value,i:0,err:0};showNext();};
 document.getElementById('stop').onclick=()=>{stop();say('Stoppet. Nødderne hviler.');};
+
+// scoreboard
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf=n=>n.trim().toLowerCase().replace(/\s+/g,' ');
+let wins=[],shared=null;
+function renderBoard(){
+ const by=new Map();
+ wins.forEach(w=>{const k=keyOf(w.name||'');if(!k)return;const e=by.get(k)||{name:w.name.trim(),c:0,t:0};e.c++;if((w.t||0)>=e.t){e.t=w.t||0;e.name=w.name.trim()}by.set(k,e)});
+ const list=[...by.values()].sort((a,b)=>b.c-a.c||a.t-b.t).slice(0,30);
+ document.getElementById('total').textContent=wins.length;
+ document.getElementById('totalTxt').textContent=wins.length===1?'fejlfri sang i alt':'fejlfrie sange i alt';
+ document.getElementById('top').innerHTML=list.length?list.map(e=>`<li><span class="nm">${esc(e.name)}</span><span class="ct">${e.c}<small>${e.c===1?'sang':'sange'}</small></span></li>`).join(''):'<li class="empty" style="grid-template-columns:1fr">Ingen fejlfrie runder endnu – bliv den første!</li>';
+}
+function localLoad(){try{wins=JSON.parse(localStorage.getItem('ln-wins')||'[]')}catch(e){wins=[]}renderBoard();}
+const where=document.getElementById('where');
+where.textContent='Tavlen gemmes i denne browser.';
+localLoad();
+(async()=>{
+ const db=window.claude&&window.claude.use?await window.claude.use('db').catch(()=>null):null;
+ if(!db)return;
+ shared=db;where.textContent='Henter den fælles tavle …';
+ const tm=setTimeout(()=>{where.textContent='Kan ikke nå den fælles tavle lige nu.'},10000);
+ db.collection('wins').orderBy('t','desc').limit(1000).onSnapshot(snap=>{
+  if(!snap.metadata.fromCache){clearTimeout(tm);where.textContent='Fælles tavle – alle der spiller her, er med.';}
+  wins=snap.docs.map(d=>d.data());renderBoard();
+ },()=>{clearTimeout(tm);shared=null;where.textContent='Den fælles tavle er ikke tilgængelig – gemmer i denne browser.';localLoad();});
+})();
+async function saveWin(name){
+ const w={name:name.slice(0,24),song:wonSong,t:Date.now()};
+ try{localStorage.setItem('ln-name',w.name)}catch(e){}
+ if(shared){
+  try{await shared.collection('wins').add(w);return true}
+  catch(e){say('Kunne ikke gemme på den fælles tavle – du har måske kun læseadgang. Gemt i denne browser i stedet.')}
+ }
+ try{const a=JSON.parse(localStorage.getItem('ln-wins')||'[]');a.push(w);localStorage.setItem('ln-wins',JSON.stringify(a))}catch(e){}
+ localLoad();return true;
+}
+document.getElementById('winForm').addEventListener('submit',async e=>{
+ e.preventDefault();const v=document.getElementById('who').value.trim();if(!v)return;
+ document.getElementById('win').hidden=true;await saveWin(v);
+ say(`<strong>${esc(v)}</strong> er skrevet på tavlen. Tag en sang mere!`);
+});
+document.getElementById('skip').onclick=()=>{document.getElementById('win').hidden=true;};
 
 // lille hilsen når siden åbner
 setTimeout(()=>{P.forEach((p,i)=>{p.v+=(i%2?1:-1)*120})},400);
