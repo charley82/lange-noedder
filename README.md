@@ -1,6 +1,6 @@
 # Lange nødder
 
-Fjollet musikspil: fire herrer, otte ben, otte toner. Klik på et ben – *doing!* – og bjælderne klinger, mens nødderne dingler. Spil en sang fejlfrit i "Lær den", skriv dit navn og kom på top 20.
+Fjollet musikspil: fire herrer, otte ben, otte toner. Klik på et ben – *doing!* – og bjælderne klinger, mens nødderne dingler. Spil en sang fejlfrit i "Forsøg med hjælp", skriv dit navn og kom på top 20.
 
 Spil: https://charley82.github.io/lange-noedder/
 

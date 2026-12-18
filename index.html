@@ -128,7 +128,7 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
   <label for="song" hidden>Sang</label>
   <select id="song"></select>
   <button id="play">▶ Afspil</button>
-  <button id="learn" class="alt">Lær den</button>
+  <button id="learn" class="alt">Forsøg med hjælp</button>
   <button id="stop" class="ghost">Stop</button>
  </div>
  <div class="scorebar" aria-label="Tællere for alle spillere">
@@ -136,7 +136,7 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
   <div class="sc ok" id="sOk"><span class="n" id="cOk">0</span><span class="l">fejlfri</span></div>
   <div class="sc bad" id="sBad"><span class="n" id="cBad">0</span><span class="l">fejlede</span></div>
   <div class="meter none" id="meter"><i id="mOk"></i></div>
-  <p class="pct" id="pct">Et forsøg tæller, når en sang i Lær den er spillet færdig.</p>
+  <p class="pct" id="pct">Et forsøg tæller, når en sang i Forsøg med hjælp er spillet færdig.</p>
  </div>
  <p class="status" id="status">Klik eller tryk på et ben for at starte lyden.</p>
  <p class="keys">Klik eller tryk på benene. Tonerne går fra C til C – venstre mod højre, oppefra og ned på mobilen.</p>
@@ -146,7 +146,7 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
  <div class="board">
   <div class="card">
    <h2>Sådan kommer du på tavlen</h2>
-   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så må du skrive dit navn, og hver fejlfri sang giver ét point på top 20.</p>
+   <p>Tryk <strong>Forsøg med hjælp</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så må du skrive dit navn, og hver fejlfri sang giver ét point på top 20.</p>
    <p class="note" id="where"></p>
   </div>
   <div class="card" id="topCard">
@@ -327,7 +327,7 @@ document.getElementById('play').onclick=()=>{
  stop();audio();const s=SONGS[sel.value],beat=60000/s.bpm;let t=120;
  say(`Herrerne spiller <strong>${s.name}</strong> …`);
  s.n.forEach(([n,b])=>{timers.push(setTimeout(()=>hit(n),t));t+=b*beat;});
- timers.push(setTimeout(()=>say('Bravo! Prøv selv med <strong>Lær den</strong>.'),t+300));
+ timers.push(setTimeout(()=>say('Bravo! Prøv selv med <strong>Forsøg med hjælp</strong>.'),t+300));
 };
 function showNext(){
  clearNext();const s=SONGS[learning.song];
@@ -395,7 +395,7 @@ function drawCounts(a,o){
   shown[k]=v;document.getElementById(n).textContent=v.toLocaleString('da-DK');});
  const m=document.getElementById('meter');m.classList.toggle('none',!a);
  document.getElementById('mOk').style.width=a?(o/a*100)+'%':'0';
- document.getElementById('pct').textContent=a?`${Math.round(o/a*100)} % af alle forsøg er spillet uden fejl`:'Et forsøg tæller, når en sang i Lær den er spillet færdig.';
+ document.getElementById('pct').textContent=a?`${Math.round(o/a*100)} % af alle forsøg er spillet uden fejl`:'Et forsøg tæller, når en sang i Forsøg med hjælp er spillet færdig.';
 }
 function localCounts(){try{att=JSON.parse(localStorage.getItem('ln-att')||'[]')}catch(e){att=[]}drawCounts(att.length,att.filter(x=>x.ok).length);}
 function localLoad(){try{wins=JSON.parse(localStorage.getItem('ln-wins')||'[]')}catch(e){wins=[]}renderBoard();}
