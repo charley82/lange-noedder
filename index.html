@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lange nødder</title>
-<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden; fejlfrie sange tælles sammen. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
+<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden; spiller man en sang fejlfrit, skriver man sit navn på en top 20-tavle. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -124,16 +124,16 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
 </div>
 
 <section class="wrap">
- <div class="board solo">
+ <div class="board">
   <div class="card">
    <h2>Fejlfrie sange</h2>
-   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så tæller den med her.</p>
+   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så kommer du på tavlen.</p>
    <div class="big" id="total">0</div>
    <p id="totalTxt">fejlfrie sange i alt</p>
    <p class="note" id="where"></p>
   </div>
-  <div class="card" id="topCard" hidden>
-   <h2>Top 30</h2>
+  <div class="card" id="topCard">
+   <h2>Top 20</h2>
    <ol class="top" id="top"><li class="empty" style="grid-template-columns:1fr">Ingen fejlfrie runder endnu – bliv den første!</li></ol>
   </div>
  </div>
@@ -337,7 +337,7 @@ function confetti(){
   document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}
 }
 let wonSong=null;
-const NAMES=false; // navne + top 30 slået fra indtil videre
+const NAMES=true;
 function finish(){
  const s=SONGS[learning.song],err=learning.err;learning=null;
  if(err===0){
@@ -351,7 +351,7 @@ function finish(){
   try{inp.value=localStorage.getItem('ln-name')||''}catch(e){}
   setTimeout(()=>inp.focus(),50);
  }else{
-  say(`Færdig – men med <strong>${err} fejl</strong>. Kun fejlfrie runder tæller. Prøv igen!`);
+  say(`Færdig – men med <strong>${err} fejl</strong>. Kun fejlfrie runder kommer på tavlen. Prøv igen!`);
  }
 }
 document.getElementById('learn').onclick=()=>{stop();audio();learning={song:+sel.value,i:0,err:0};showNext();};
@@ -369,7 +369,7 @@ function drawBoard(total,list){
 function renderBoard(){
  const by=new Map();
  wins.forEach(w=>{const k=keyOf(w.name||'');if(!k)return;const e=by.get(k)||{name:w.name.trim(),c:0,t:0};e.c++;if((w.t||0)>=e.t){e.t=w.t||0;e.name=w.name.trim()}by.set(k,e)});
- drawBoard(wins.length,[...by.values()].sort((a,b)=>b.c-a.c||a.t-b.t).slice(0,30));
+ drawBoard(wins.length,[...by.values()].sort((a,b)=>b.c-a.c||a.t-b.t).filter(e=>keyOf(e.name)!=='anonym').slice(0,20));
 }
 function localLoad(){try{wins=JSON.parse(localStorage.getItem('ln-wins')||'[]')}catch(e){wins=[]}renderBoard();}
 const where=document.getElementById('where');
@@ -384,9 +384,9 @@ if(CFG.supabaseUrl&&CFG.supabaseKey){
  if(/^eyJ/.test(CFG.supabaseKey))H.Authorization='Bearer '+CFG.supabaseKey; // kun gamle JWT-nøgler
  remote={
   async load(){
-   const [t,l]=await Promise.all([fetch(base+'ln_stats?select=total',{headers:H}),fetch(base+'ln_top30?select=name,wins',{headers:H})]);
+   const [t,l]=await Promise.all([fetch(base+'ln_stats?select=total',{headers:H}),fetch(base+'ln_top30?select=name,wins&limit=21',{headers:H})]);
    if(!t.ok||!l.ok)throw new Error('load');
-   const total=((await t.json())[0]||{}).total||0,list=(await l.json()).map(r=>({name:r.name,c:r.wins}));
+   const total=((await t.json())[0]||{}).total||0,list=(await l.json()).filter(r=>keyOf(r.name||'')!=='anonym').slice(0,20).map(r=>({name:r.name,c:r.wins}));
    drawBoard(+total,list);
   },
   async add(w){
