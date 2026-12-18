@@ -92,6 +92,7 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
 @media(max-width:600px){.band{padding:38px 8% 4px;gap:0}.tag{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}.leg.kick,.man.joy .arms,.man.shake{animation:none}.confetti{display:none}}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 
@@ -355,32 +356,61 @@ document.getElementById('stop').onclick=()=>{stop();say('Stoppet. Nødderne hvil
 // scoreboard
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const keyOf=n=>n.trim().toLowerCase().replace(/\s+/g,' ');
-let wins=[],shared=null;
+let wins=[],shared=null,remote=null;
+function drawBoard(total,list){
+ document.getElementById('total').textContent=total;
+ document.getElementById('totalTxt').textContent=total===1?'fejlfri sang i alt':'fejlfrie sange i alt';
+ document.getElementById('top').innerHTML=list.length?list.map(e=>`<li><span class="nm">${esc(e.name)}</span><span class="ct">${e.c}<small>${e.c===1?'sang':'sange'}</small></span></li>`).join(''):'<li class="empty" style="grid-template-columns:1fr">Ingen fejlfrie runder endnu – bliv den første!</li>';
+}
 function renderBoard(){
  const by=new Map();
  wins.forEach(w=>{const k=keyOf(w.name||'');if(!k)return;const e=by.get(k)||{name:w.name.trim(),c:0,t:0};e.c++;if((w.t||0)>=e.t){e.t=w.t||0;e.name=w.name.trim()}by.set(k,e)});
- const list=[...by.values()].sort((a,b)=>b.c-a.c||a.t-b.t).slice(0,30);
- document.getElementById('total').textContent=wins.length;
- document.getElementById('totalTxt').textContent=wins.length===1?'fejlfri sang i alt':'fejlfrie sange i alt';
- document.getElementById('top').innerHTML=list.length?list.map(e=>`<li><span class="nm">${esc(e.name)}</span><span class="ct">${e.c}<small>${e.c===1?'sang':'sange'}</small></span></li>`).join(''):'<li class="empty" style="grid-template-columns:1fr">Ingen fejlfrie runder endnu – bliv den første!</li>';
+ drawBoard(wins.length,[...by.values()].sort((a,b)=>b.c-a.c||a.t-b.t).slice(0,30));
 }
 function localLoad(){try{wins=JSON.parse(localStorage.getItem('ln-wins')||'[]')}catch(e){wins=[]}renderBoard();}
 const where=document.getElementById('where');
 where.textContent='Tavlen gemmes i denne browser.';
 localLoad();
-(async()=>{
- const db=window.claude&&window.claude.use?await window.claude.use('db').catch(()=>null):null;
- if(!db)return;
- shared=db;where.textContent='Henter den fælles tavle …';
- const tm=setTimeout(()=>{where.textContent='Kan ikke nå den fælles tavle lige nu.'},10000);
- db.collection('wins').orderBy('t','desc').limit(1000).onSnapshot(snap=>{
-  if(!snap.metadata.fromCache){clearTimeout(tm);where.textContent='Fælles tavle – alle der spiller her, er med.';}
-  wins=snap.docs.map(d=>d.data());renderBoard();
- },()=>{clearTimeout(tm);shared=null;where.textContent='Den fælles tavle er ikke tilgængelig – gemmer i denne browser.';localLoad();});
-})();
+
+// Valgfri fælles database (Supabase) – sættes op i config.js
+const CFG=window.LN_CONFIG||{};
+if(CFG.supabaseUrl&&CFG.supabaseKey){
+ const base=CFG.supabaseUrl.replace(/\/+$/,'')+'/rest/v1/';
+ const H={apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json'};
+ remote={
+  async load(){
+   const [t,l]=await Promise.all([fetch(base+'ln_stats?select=total',{headers:H}),fetch(base+'ln_top30?select=name,wins',{headers:H})]);
+   if(!t.ok||!l.ok)throw new Error('load');
+   const total=((await t.json())[0]||{}).total||0,list=(await l.json()).map(r=>({name:r.name,c:r.wins}));
+   drawBoard(+total,list);
+  },
+  async add(w){
+   const r=await fetch(base+'ln_wins',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({name:w.name,song:w.song})});
+   if(!r.ok)throw new Error('save');
+  }
+ };
+ where.textContent='Henter den fælles tavle …';
+ const poll=()=>remote.load().then(()=>{where.textContent='Fælles tavle – alle der spiller her, er med.'}).catch(()=>{where.textContent='Kan ikke nå den fælles tavle lige nu – prøver igen.'});
+ poll();setInterval(()=>{if(!document.hidden)poll()},20000);
+}else{
+ (async()=>{
+  const db=window.claude&&window.claude.use?await window.claude.use('db').catch(()=>null):null;
+  if(!db)return;
+  shared=db;where.textContent='Henter den fælles tavle …';
+  const tm=setTimeout(()=>{where.textContent='Kan ikke nå den fælles tavle lige nu.'},10000);
+  db.collection('wins').orderBy('t','desc').limit(1000).onSnapshot(snap=>{
+   if(!snap.metadata.fromCache){clearTimeout(tm);where.textContent='Fælles tavle – alle der spiller her, er med.';}
+   wins=snap.docs.map(d=>d.data());renderBoard();
+  },()=>{clearTimeout(tm);shared=null;where.textContent='Den fælles tavle er ikke tilgængelig – gemmer i denne browser.';localLoad();});
+ })();
+}
 async function saveWin(name){
  const w={name:name.slice(0,24),song:wonSong,t:Date.now()};
  try{localStorage.setItem('ln-name',w.name)}catch(e){}
+ if(remote){
+  try{await remote.add(w);await remote.load();return true}
+  catch(e){say('Kunne ikke nå den fælles tavle – prøv igen om lidt.');return false}
+ }
  if(shared){
   try{await shared.collection('wins').add(w);return true}
   catch(e){say('Kunne ikke gemme på den fælles tavle – du har måske kun læseadgang. Gemt i denne browser i stedet.')}
@@ -390,7 +420,7 @@ async function saveWin(name){
 }
 document.getElementById('winForm').addEventListener('submit',async e=>{
  e.preventDefault();const v=document.getElementById('who').value.trim();if(!v)return;
- document.getElementById('win').hidden=true;await saveWin(v);
+ document.getElementById('win').hidden=true;if(!await saveWin(v))return;
  say(`<strong>${esc(v)}</strong> er skrevet på tavlen. Tag en sang mere!`);
 });
 document.getElementById('skip').onclick=()=>{document.getElementById('win').hidden=true;};
