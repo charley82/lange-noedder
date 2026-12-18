@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lange nødder</title>
+<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d0d1c;--ink:#fff4e6;--curtain:#b3122e;--curtain2:#7d0a20;--floor:#3a1d14;--floor2:#26120c;--gold:#ffc23d;--mint:#5fe0b8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:22px 6px;text-align:center}
+h1{font:400 clamp(40px,7vw,64px)/1.05 "Luckiest Guy",Impact,sans-serif;margin:0;color:var(--gold);letter-spacing:1px;text-shadow:0 4px 0 #6a0c1e}
+header p{margin:6px auto 0;max-width:60ch;color:#f3d9c4}
+.stage{position:relative;margin:14px auto 0;max-width:1100px;border-radius:22px;overflow:hidden;
+ background:radial-gradient(ellipse 60% 70% at 50% 35%,#5a2236 0%,#2a1020 70%);
+ box-shadow:0 20px 50px #0008}
+.curtain{position:absolute;top:0;bottom:0;width:9%;background:repeating-linear-gradient(90deg,var(--curtain) 0 14px,var(--curtain2) 14px 26px);z-index:3}
+.curtain.l{left:0;border-radius:0 0 60% 0}.curtain.r{right:0;border-radius:0 0 0 60%}
+.valance{position:absolute;left:0;right:0;top:0;height:26px;background:var(--curtain);z-index:4;
+ -webkit-mask:radial-gradient(circle at 20px 26px,transparent 18px,#000 19px) 0 0/40px 100%;mask:radial-gradient(circle at 20px 26px,transparent 18px,#000 19px) 0 0/40px 100%}
+.bulbs{position:absolute;top:22px;left:9%;right:9%;display:flex;justify-content:space-between;z-index:4}
+.bulbs i{width:10px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.bulbs i:nth-child(3n){background:#ff5a5a;box-shadow:0 0 10px #ff5a5a}.bulbs i:nth-child(3n+1){background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(var(--floor),var(--floor2));border-top:3px solid #6b3a22}
+.band{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1%;padding:44px 10% 8px}
+.man{width:100%;height:auto;display:block;overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.name{text-align:center;font:400 clamp(13px,2vw,20px)/1 "Luckiest Guy",sans-serif;color:var(--gold);margin-top:-4px;position:relative;z-index:2;padding-bottom:12px}
+.leg{cursor:pointer;transform-box:view-box}
+.leg.l{transform-origin:88px 205px}.leg.r{transform-origin:112px 205px}
+.leg.l.kick{animation:kl .32s ease-out}.leg.r.kick{animation:kr .32s ease-out}
+@keyframes kl{30%{transform:rotate(24deg)}65%{transform:rotate(-6deg)}}
+@keyframes kr{30%{transform:rotate(-24deg)}65%{transform:rotate(6deg)}}
+.arms{transform-box:view-box;transform-origin:100px 125px}
+.man.joy .arms{animation:wave .4s ease-out}
+@keyframes wave{40%{transform:translateY(-8px) scaleY(1.06)}}
+.leg .shoe{transition:fill .15s}
+.leg.next .shoe{fill:var(--gold);filter:drop-shadow(0 0 6px var(--gold))}
+.leg.next .tag{fill:#3a1d14}
+.nuts{pointer-events:none}
+.tag{font:800 15px Nunito,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.mouth{transition:ry .1s}
+.ding{position:absolute;font:400 24px "Luckiest Guy",sans-serif;color:var(--gold);pointer-events:none;z-index:6;animation:up .8s ease-out forwards;text-shadow:0 2px 0 #6a0c1e;white-space:nowrap}
+@keyframes up{from{opacity:1;transform:translate(-50%,0) scale(.7)}to{opacity:0;transform:translate(-50%,-70px) scale(1.2)}}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow b{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(560px)}}
+.panel{max-width:1100px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+button,select{font:800 16px Nunito,sans-serif;min-height:46px;border-radius:14px;border:0;padding:0 18px;cursor:pointer}
+select{background:#3b1a2c;color:var(--ink);border:2px solid #6b3a4c}
+button{background:var(--gold);color:#3a1220;box-shadow:0 4px 0 #b07a10}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b07a10}
+button.alt{background:var(--mint);box-shadow:0 4px 0 #2a9a78}
+button.ghost{background:#3b1a2c;color:var(--ink);box-shadow:0 4px 0 #140810}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.status{text-align:center;min-height:26px;margin:14px 0 0;color:#f3d9c4}
+.status strong{color:var(--gold)}
+.keys{text-align:center;color:#c9a89a;font-size:14px;padding-bottom:28px}
+kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;border-bottom-width:3px;border-radius:6px;padding:1px 7px;margin:0 2px}
+@media(max-width:600px){.band{padding:38px 8% 4px;gap:0}.tag{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.leg.kick,.man.joy .arms{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+ <h1>Lange nødder</h1>
+ <p>Fire herrer, otte ben, otte toner. Tryk på et ben – <em>doing!</em> – og hør bjælderne klinge, mens nødderne dingler.</p>
+</header>
+
+<div class="wrap">
+ <div class="stage" id="stage">
+  <div class="snow" id="snow"></div>
+  <div class="floor"></div>
+  <div class="curtain l"></div><div class="curtain r"></div>
+  <div class="valance"></div>
+  <div class="bulbs" id="bulbs"></div>
+  <div class="band" id="band"></div>
+ </div>
+
+ <div class="panel">
+  <label for="song" hidden>Sang</label>
+  <select id="song"></select>
+  <button id="play">▶ Afspil</button>
+  <button id="learn" class="alt">Lær den</button>
+  <button id="stop" class="ghost">Stop</button>
+ </div>
+ <p class="status" id="status">Klik med musen på et ben for at starte lyden.</p>
+ <p class="keys">Kun musen – klik på benene. Tonerne går fra C til C, fra venstre mod højre.</p>
+</div>
+
+<script>
+{
+const NOTES=['C','D','E','F','G','A','H','C'];
+const FREQ=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5];
+const MEN=[
+ {name:'Bent',shirt:'#2a9d8f',pants:'#264653',skin:'#f1c27d',hat:'#d62828',stache:true},
+ {name:'Kurt',shirt:'#f4a261',pants:'#3d405b',skin:'#e0ac69',hat:'#2a9d8f',stache:false},
+ {name:'Jørgen',shirt:'#8ac926',pants:'#1d3557',skin:'#ffdbac',hat:'#d62828',stache:true},
+ {name:'Preben',shirt:'#9b5de5',pants:'#2b2d42',skin:'#c68642',hat:'#ffc23d',stache:false}
+];
+const SONGS=[
+ {name:'Jingle Bells',bpm:200,n:[[2,1],[2,1],[2,2],[2,1],[2,1],[2,2],[2,1],[4,1],[0,1.5],[1,.5],[2,4],[3,1],[3,1],[3,1.5],[3,.5],[3,1],[2,1],[2,1],[2,.5],[2,.5],[2,1],[1,1],[1,1],[2,1],[1,2],[4,2],
+  [2,1],[2,1],[2,2],[2,1],[2,1],[2,2],[2,1],[4,1],[0,1.5],[1,.5],[2,4],[3,1],[3,1],[3,1.5],[3,.5],[3,1],[2,1],[2,1],[2,.5],[2,.5],[4,1],[4,1],[3,1],[1,1],[0,4]]},
+ {name:'Ode til glæden',bpm:150,n:[[2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],[0,1],[0,1],[1,1],[2,1],[2,1.5],[1,.5],[1,2],
+  [2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],[0,1],[0,1],[1,1],[2,1],[1,1.5],[0,.5],[0,2]]},
+ {name:'Skalaen op og ned',bpm:220,n:[0,1,2,3,4,5,6,7,7,6,5,4,3,2,1,0].map(i=>[i,1])}
+];
+
+const nut=(x,id)=>`<g class="nut" id="${id}" transform="translate(${x} 0)">
+ <path d="M0 0 C-14 2 -15 22 0 30 C15 22 14 2 0 0Z" fill="#9a5b26"/>
+ <path d="M0 30 C9 25 13 16 11 8 C10 18 6 25 0 30Z" fill="#6e3c14"/>
+ <path d="M-10 6 C-6 -2 6 -2 10 6 C5 9 -5 9 -10 6Z" fill="#c9965a"/>
+ <ellipse cx="-5" cy="14" rx="3" ry="5" fill="#ffffff" opacity=".35"/></g>`;
+
+function manSVG(m,i){
+ const L=i*2,R=i*2+1;
+ const leg=(side,n,x)=>`<g class="leg ${side}" data-n="${n}">
+  <rect x="${x}" y="196" width="22" height="128" rx="10" fill="${m.pants}"/>
+  <rect x="${x+2}" y="300" width="18" height="22" fill="#fff" opacity=".9"/>
+  <rect x="${x+2}" y="306" width="18" height="4" fill="${m.hat}"/>
+  <ellipse class="shoe" cx="${x+11+(side=='l'?-5:5)}" cy="328" rx="19" ry="10" fill="#2b1a12"/>
+  <text class="tag" x="${x+11}" y="${side=='l'?354:354}">${NOTES[n]}</text>
+  <rect x="${side=='l'?48:100}" y="188" width="52" height="180" fill="transparent"/>
+ </g>`;
+ return `<svg class="man" viewBox="0 0 200 370" id="m${i}" aria-label="${m.name}">
+ <ellipse cx="100" cy="338" rx="62" ry="9" fill="#000" opacity=".35"/>
+ ${leg('l',L,77)}${leg('r',R,101)}
+ <g class="arms">
+  <path d="M66 126 Q36 160 42 198" stroke="${m.shirt}" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M134 126 Q164 160 158 198" stroke="${m.shirt}" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <circle cx="42" cy="202" r="10" fill="${m.skin}"/><circle cx="158" cy="202" r="10" fill="${m.skin}"/>
+ </g>
+ <rect x="62" y="108" width="76" height="98" rx="28" fill="${m.shirt}"/>
+ <path d="M70 120 q30 14 60 0" stroke="#fff" stroke-opacity=".25" stroke-width="6" fill="none"/>
+ <rect x="64" y="190" width="72" height="12" rx="4" fill="#2b1a12"/><rect x="94" y="190" width="12" height="12" fill="var(--gold)"/>
+ <circle cx="100" cy="72" r="38" fill="${m.skin}"/>
+ <circle cx="64" cy="76" r="7" fill="${m.skin}"/><circle cx="136" cy="76" r="7" fill="${m.skin}"/>
+ <circle cx="86" cy="68" r="5" fill="#2b1a12"/><circle cx="114" cy="68" r="5" fill="#2b1a12"/>
+ <circle cx="88" cy="66" r="1.6" fill="#fff"/><circle cx="116" cy="66" r="1.6" fill="#fff"/>
+ <circle cx="80" cy="84" r="6" fill="#ff7b7b" opacity=".45"/><circle cx="120" cy="84" r="6" fill="#ff7b7b" opacity=".45"/>
+ <ellipse class="mouth" cx="100" cy="92" rx="8" ry="3" fill="#6a0c1e"/>
+ ${m.stache?'<path d="M84 84 q8 -6 16 0 q8 -6 16 0 q-8 8 -16 2 q-8 6 -16 -2z" fill="#5a3a22"/>':''}
+ <path d="M60 52 Q100 -10 150 26 Q140 40 138 48 Q100 30 62 54Z" fill="${m.hat}"/>
+ <rect x="58" y="44" width="84" height="14" rx="7" fill="#fff"/>
+ <circle cx="152" cy="26" r="9" fill="#fff"/>
+ <g class="nuts" id="n${i}" transform="translate(100 204)">
+  <path id="s${i}" d="M0 0 L0 44" stroke="#6e3c14" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g transform="translate(0 42)">${nut(-12,'a'+i)}${nut(12,'b'+i)}</g>
+ </g>
+</svg><div class="name">${m.name}</div>`;
+}
+
+const band=document.getElementById('band');
+band.innerHTML=MEN.map((m,i)=>`<div>${manSVG(m,i)}</div>`).join('');
+document.getElementById('bulbs').innerHTML='<i></i>'.repeat(18);
+document.getElementById('snow').innerHTML=Array.from({length:34},()=>`<b style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*14}s;transform:scale(${.4+Math.random()})"></b>`).join('');
+const sel=document.getElementById('song');
+sel.innerHTML=SONGS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+
+// physics: swing angle a, stretch s (lange nødder!), per-nut jiggle j
+const P=MEN.map(()=>({a:0,v:0,s:0,sv:0,j:0,jv:0}));
+const els=MEN.map((_,i)=>({g:document.getElementById('n'+i),str:document.getElementById('s'+i),
+ a:document.getElementById('a'+i),b:document.getElementById('b'+i),m:document.getElementById('m'+i)}));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now();
+function tick(t){
+ const dt=Math.min(.033,(t-last)/1000);last=t;
+ P.forEach((p,i)=>{
+  p.v+=(-90*p.a-2.2*p.v)*dt;p.a+=p.v*dt;
+  p.sv+=(-160*p.s-5*p.sv)*dt;p.s+=p.sv*dt;
+  p.jv+=(-400*p.j-6*p.jv)*dt;p.j+=p.jv*dt;
+  const e=els[i],len=44+p.s;
+  e.g.setAttribute('transform',`translate(100 204) rotate(${p.a.toFixed(2)})`);
+  e.str.setAttribute('d',`M0 0 L0 ${len.toFixed(1)}`);
+  e.g.lastElementChild.setAttribute('transform',`translate(0 ${(len-2).toFixed(1)})`);
+  e.a.setAttribute('transform',`translate(-12 0) rotate(${(p.j*1.4).toFixed(2)})`);
+  e.b.setAttribute('transform',`translate(12 0) rotate(${(-p.j*1.4).toFixed(2)})`);
+ });
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// audio
+let ctx,master;
+function audio(){
+ if(ctx)return ctx;
+ try{ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=ctx.createDynamicsCompressor();master=ctx.createGain();master.gain.value=.8;master.connect(comp);comp.connect(ctx.destination);}catch(e){ctx=null}
+ return ctx;
+}
+function boing(f,t){
+ const o=ctx.createOscillator(),g=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();
+ const base=f/4;o.type='triangle';
+ o.frequency.setValueAtTime(base*.6,t);o.frequency.exponentialRampToValueAtTime(base*1.5,t+.07);o.frequency.exponentialRampToValueAtTime(base,t+.35);
+ lfo.frequency.value=16;lg.gain.setValueAtTime(base*.25,t);lg.gain.exponentialRampToValueAtTime(1,t+.45);
+ lfo.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+ o.connect(g);g.connect(master);o.start(t);lfo.start(t);o.stop(t+.55);lfo.stop(t+.55);
+}
+function bell(f,t){
+ [[1,.5],[2,.22],[3.01,.12],[4.17,.08],[5.43,.05],[6.8,.03]].forEach(([r,a],k)=>{
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f*r;
+  const d=1.9/(1+k*.6);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);
+ });
+ // lille bjælde-rasle
+ const len=ctx.sampleRate*.12,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)*(Math.sin(i/30)>0?1:.3);
+ const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),g=ctx.createGain();
+ hp.type='highpass';hp.frequency.value=6000;g.gain.value=.12;s.buffer=buf;s.connect(hp);hp.connect(g);g.connect(master);s.start(t);
+}
+function sound(n){
+ if(!audio())return;
+ if(ctx.state==='suspended')ctx.resume();
+ const t=ctx.currentTime+.01;boing(FREQ[n],t);bell(FREQ[n],t+.05);
+}
+
+const stage=document.getElementById('stage');
+function pop(n,word){
+ const leg=band.querySelector(`.leg[data-n="${n}"]`),r=leg.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+ const d=document.createElement('div');d.className='ding';d.textContent=word;
+ d.style.left=(r.left+r.width/2-sr.left)+'px';d.style.top=(r.top-sr.top+r.height*.35)+'px';
+ stage.appendChild(d);setTimeout(()=>d.remove(),850);
+}
+function hit(n){
+ const i=n>>1,side=n&1,p=P[i];
+ sound(n);
+ const leg=band.querySelector(`.leg[data-n="${n}"]`);
+ leg.classList.remove('kick');void leg.getBoundingClientRect();leg.classList.add('kick');
+ const m=els[i].m;m.classList.remove('joy');void m.getBoundingClientRect();m.classList.add('joy');
+ const mouth=m.querySelector('.mouth');mouth.setAttribute('ry','9');setTimeout(()=>mouth.setAttribute('ry','3'),220);
+ if(!reduce){p.v+=(side?-1:1)*(160+Math.random()*60);p.sv+=90;p.jv+=(Math.random()<.5?-1:1)*180;}
+ pop(n,Math.random()<.5?'doing!':'ding!');
+ if(learning)checkLearn(n);
+}
+
+band.addEventListener('pointerdown',e=>{
+ const leg=e.target.closest('.leg');if(!leg)return;e.preventDefault();hit(+leg.dataset.n);
+});
+
+// afspil + lær
+const status=document.getElementById('status');
+let timers=[],learning=null;
+function clearNext(){band.querySelectorAll('.leg.next').forEach(l=>l.classList.remove('next'))}
+function stop(){timers.forEach(clearTimeout);timers=[];learning=null;clearNext();}
+function say(html){status.innerHTML=html}
+document.getElementById('play').onclick=()=>{
+ stop();audio();const s=SONGS[sel.value],beat=60000/s.bpm;let t=120;
+ say(`Herrerne spiller <strong>${s.name}</strong> …`);
+ s.n.forEach(([n,b])=>{timers.push(setTimeout(()=>hit(n),t));t+=b*beat;});
+ timers.push(setTimeout(()=>say('Bravo! Prøv selv med <strong>Lær den</strong>.'),t+300));
+};
+function showNext(){
+ clearNext();const s=SONGS[learning.song];
+ if(learning.i>=s.n.length){say(`Flot! Du spillede <strong>${s.name}</strong> med nødderne.`);learning=null;return;}
+ const n=s.n[learning.i][0];band.querySelector(`.leg[data-n="${n}"]`).classList.add('next');
+ say(`Tone ${learning.i+1} af ${s.n.length}: tryk på det gule ben – <strong>${NOTES[n]}</strong>`);
+}
+function checkLearn(n){
+ const s=SONGS[learning.song];
+ if(s.n[learning.i][0]===n){learning.i++;showNext();}
+}
+document.getElementById('learn').onclick=()=>{stop();audio();learning={song:+sel.value,i:0};showNext();};
+document.getElementById('stop').onclick=()=>{stop();say('Stoppet. Nødderne hviler.');};
+
+// lille hilsen når siden åbner
+setTimeout(()=>{P.forEach((p,i)=>{p.v+=(i%2?1:-1)*120})},400);
+}
+</script>
+
+</body>
+</html>
