@@ -2,6 +2,6 @@
 // (Project Settings > API: "Project URL" og "anon public"-nøglen).
 // Står de tomme, gemmes tavlen kun i den enkelte browser.
 window.LN_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://uegsujglcxrhduugzrcp.supabase.co",
+  supabaseKey: "sb_publishable_bW46Z6a6uPf34-DyGOu9Ug_VeK6im07"
 };

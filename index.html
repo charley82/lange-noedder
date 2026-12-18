@@ -379,8 +379,9 @@ localLoad();
 // Valgfri fælles database (Supabase) – sættes op i config.js
 const CFG=window.LN_CONFIG||{};
 if(CFG.supabaseUrl&&CFG.supabaseKey){
- const base=CFG.supabaseUrl.replace(/\/+$/,'')+'/rest/v1/';
- const H={apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json'};
+ const base=CFG.supabaseUrl.replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/';
+ const H={apikey:CFG.supabaseKey,'Content-Type':'application/json'};
+ if(/^eyJ/.test(CFG.supabaseKey))H.Authorization='Bearer '+CFG.supabaseKey; // kun gamle JWT-nøgler
  remote={
   async load(){
    const [t,l]=await Promise.all([fetch(base+'ln_stats?select=total',{headers:H}),fetch(base+'ln_top30?select=name,wins',{headers:H})]);
