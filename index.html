@@ -83,6 +83,7 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
 .big{font:400 64px/1 "Luckiest Guy",sans-serif;color:var(--mint)}
 .top{list-style:none;margin:0;padding:0;counter-reset:r}
 .top li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #4a2236}
+.top li.empty::before{content:none}
 .top li::before{counter-increment:r;content:counter(r);font:400 18px "Luckiest Guy",sans-serif;color:#c9a89a;text-align:center}
 .top li:nth-child(1)::before{color:var(--gold);font-size:24px}.top li:nth-child(2)::before{color:#e2e2e2;font-size:21px}.top li:nth-child(3)::before{color:#e0965a;font-size:20px}
 .top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -101,7 +102,7 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
 .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:25;pointer-events:none;animation:drop linear forwards}
 @keyframes drop{to{transform:translateY(105vh) rotate(720deg)}}
 .note{font-size:13px;color:#a98c80;margin-top:10px}
-@media(max-width:600px){.band{padding:38px 8% 4px;gap:0}.tag{font-size:18px}}
+@media(max-width:600px){.band{grid-template-columns:repeat(2,minmax(0,1fr));padding:40px 0 0;gap:0}.floor{display:none}.band>div{padding:0 12%;background:linear-gradient(transparent 79%,#6b3a22 79%,#6b3a22 80%,var(--floor) 80%,var(--floor2))}.tag{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}.leg.kick,.man.joy .arms,.man.shake{animation:none}.confetti{display:none}}
 </style>
 <script src="config.js"></script>
@@ -137,8 +138,8 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
   <div class="meter none" id="meter"><i id="mOk"></i></div>
   <p class="pct" id="pct">Et forsøg tæller, når en sang i Lær den er spillet færdig.</p>
  </div>
- <p class="status" id="status">Klik med musen på et ben for at starte lyden.</p>
- <p class="keys">Kun musen – klik på benene. Tonerne går fra C til C, fra venstre mod højre.</p>
+ <p class="status" id="status">Klik eller tryk på et ben for at starte lyden.</p>
+ <p class="keys">Klik eller tryk på benene. Tonerne går fra C til C – venstre mod højre, oppefra og ned på mobilen.</p>
 </div>
 
 <section class="wrap">
