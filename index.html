@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lange nødder</title>
-<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden; spiller man en sang fejlfrit, skriver man sit navn på en top 20-tavle. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
+<meta name="claude:search" content="Et fjollet musikspil i browseren: fire tegnede mænd står på en julescene, og hvert ben er en tone. Tryk på et ben så siger det doing med bjælleklang, og nødderne dingler frem og tilbage. Kan afspille og lære dig Jingle Bells og Ode til glæden; spiller man en sang fejlfrit, skriver man sit navn på en top 20-tavle; en tæller viser forsøg i alt, fejlfrie og fejlede. Minder om et klaver, en klokkespil-legetøj eller en soundboard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -63,6 +63,17 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:
 .keys{text-align:center;color:#c9a89a;font-size:14px;padding-bottom:28px}
 kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;border-bottom-width:3px;border-radius:6px;padding:1px 7px;margin:0 2px}
 [hidden]{display:none!important}
+.scorebar{max-width:760px;margin:22px auto 0;background:linear-gradient(#170a14,#0f060d);border:3px solid #6b3a22;border-radius:18px;padding:14px 16px 12px;box-shadow:inset 0 0 0 2px #2c1424,0 10px 30px #0007;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.sc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;background:#1f0e1a}
+.sc .n{font:400 clamp(34px,7vw,54px)/1 "Luckiest Guy",sans-serif;color:var(--gold);text-shadow:0 0 14px #ffc23d66;font-variant-numeric:tabular-nums}
+.sc.ok .n{color:var(--mint);text-shadow:0 0 14px #5fe0b866}.sc.bad .n{color:#ff6b6b;text-shadow:0 0 14px #ff6b6b66}
+.sc .l{font-size:13px;color:#d9bcae}
+.meter{grid-column:1/-1;height:12px;border-radius:99px;background:#ff6b6b;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:var(--mint);transition:width .6s}
+.meter.none{background:#3b1a2c}
+.pct{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:#c9a89a}
+.sc.bump .n{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
 .board.solo{grid-template-columns:minmax(0,1fr);max-width:520px;text-align:center}
 .board{max-width:1100px;margin:0 auto 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
 @media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
@@ -119,6 +130,13 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
   <button id="learn" class="alt">Lær den</button>
   <button id="stop" class="ghost">Stop</button>
  </div>
+ <div class="scorebar" aria-label="Tællere for alle spillere">
+  <div class="sc" id="sAtt"><span class="n" id="cAtt">0</span><span class="l">forsøg i alt</span></div>
+  <div class="sc ok" id="sOk"><span class="n" id="cOk">0</span><span class="l">fejlfri</span></div>
+  <div class="sc bad" id="sBad"><span class="n" id="cBad">0</span><span class="l">fejlede</span></div>
+  <div class="meter none" id="meter"><i id="mOk"></i></div>
+  <p class="pct" id="pct">Et forsøg tæller, når en sang i Lær den er spillet færdig.</p>
+ </div>
  <p class="status" id="status">Klik med musen på et ben for at starte lyden.</p>
  <p class="keys">Kun musen – klik på benene. Tonerne går fra C til C, fra venstre mod højre.</p>
 </div>
@@ -126,10 +144,8 @@ kbd{font:800 13px Nunito,sans-serif;background:#3b1a2c;border:1px solid #6b3a4c;
 <section class="wrap">
  <div class="board">
   <div class="card">
-   <h2>Fejlfrie sange</h2>
-   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så kommer du på tavlen.</p>
-   <div class="big" id="total">0</div>
-   <p id="totalTxt">fejlfrie sange i alt</p>
+   <h2>Sådan kommer du på tavlen</h2>
+   <p>Tryk <strong>Lær den</strong> og spil sangen helt igennem uden ét eneste forkert ben. Så må du skrive dit navn, og hver fejlfri sang giver ét point på top 20.</p>
    <p class="note" id="where"></p>
   </div>
   <div class="card" id="topCard">
@@ -340,6 +356,7 @@ let wonSong=null;
 const NAMES=true;
 function finish(){
  const s=SONGS[learning.song],err=learning.err;learning=null;
+ recordAttempt(s.name,err===0);
  if(err===0){
   say(`<strong>Fejlfri!</strong> Du spillede ${esc(s.name)} uden en eneste fejl.`);
   confetti();P.forEach(p=>{p.v+=200*(Math.random()<.5?-1:1);p.sv+=120});
@@ -362,8 +379,6 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const keyOf=n=>n.trim().toLowerCase().replace(/\s+/g,' ');
 let wins=[],shared=null,remote=null;
 function drawBoard(total,list){
- document.getElementById('total').textContent=total;
- document.getElementById('totalTxt').textContent=total===1?'fejlfri sang i alt':'fejlfrie sange i alt';
  document.getElementById('top').innerHTML=list.length?list.map(e=>`<li><span class="nm">${esc(e.name)}</span><span class="ct">${e.c}<small>${e.c===1?'sang':'sange'}</small></span></li>`).join(''):'<li class="empty" style="grid-template-columns:1fr">Ingen fejlfrie runder endnu – bliv den første!</li>';
 }
 function renderBoard(){
@@ -371,10 +386,21 @@ function renderBoard(){
  wins.forEach(w=>{const k=keyOf(w.name||'');if(!k)return;const e=by.get(k)||{name:w.name.trim(),c:0,t:0};e.c++;if((w.t||0)>=e.t){e.t=w.t||0;e.name=w.name.trim()}by.set(k,e)});
  drawBoard(wins.length,[...by.values()].sort((a,b)=>b.c-a.c||a.t-b.t).filter(e=>keyOf(e.name)!=='anonym').slice(0,20));
 }
+let att=[];const shown={a:-1,o:-1,b:-1};
+function drawCounts(a,o){
+ a=Math.max(0,+a||0);o=Math.min(a,Math.max(0,+o||0));const b=a-o;
+ [['cAtt','sAtt',a,'a'],['cOk','sOk',o,'o'],['cBad','sBad',b,'b']].forEach(([n,box,v,k])=>{
+  if(shown[k]>=0&&shown[k]!==v){const e=document.getElementById(box);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
+  shown[k]=v;document.getElementById(n).textContent=v.toLocaleString('da-DK');});
+ const m=document.getElementById('meter');m.classList.toggle('none',!a);
+ document.getElementById('mOk').style.width=a?(o/a*100)+'%':'0';
+ document.getElementById('pct').textContent=a?`${Math.round(o/a*100)} % af alle forsøg er spillet uden fejl`:'Et forsøg tæller, når en sang i Lær den er spillet færdig.';
+}
+function localCounts(){try{att=JSON.parse(localStorage.getItem('ln-att')||'[]')}catch(e){att=[]}drawCounts(att.length,att.filter(x=>x.ok).length);}
 function localLoad(){try{wins=JSON.parse(localStorage.getItem('ln-wins')||'[]')}catch(e){wins=[]}renderBoard();}
 const where=document.getElementById('where');
 where.textContent='Tavlen gemmes i denne browser.';
-localLoad();
+localLoad();localCounts();
 
 // Valgfri fælles database (Supabase) – sættes op i config.js
 const CFG=window.LN_CONFIG||{};
@@ -388,6 +414,10 @@ if(CFG.supabaseUrl&&CFG.supabaseKey){
    if(!t.ok||!l.ok)throw new Error('load');
    const total=((await t.json())[0]||{}).total||0,list=(await l.json()).filter(r=>keyOf(r.name||'')!=='anonym').slice(0,20).map(r=>({name:r.name,c:r.wins}));
    drawBoard(+total,list);
+   fetch(base+'ln_counts?select=attempts,ok',{headers:H}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j[0])drawCounts(j[0].attempts,j[0].ok)}).catch(()=>{});
+  },
+  async attempt(song,ok){
+   await fetch(base+'ln_attempts',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({song,ok})});
   },
   async add(w){
    const r=await fetch(base+'ln_wins',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({name:w.name||'Anonym',song:w.song})});
@@ -407,7 +437,16 @@ if(CFG.supabaseUrl&&CFG.supabaseKey){
    if(!snap.metadata.fromCache){clearTimeout(tm);where.textContent='Fælles tavle – alle der spiller her, er med.';}
    wins=snap.docs.map(d=>d.data());renderBoard();
   },()=>{clearTimeout(tm);shared=null;where.textContent='Den fælles tavle er ikke tilgængelig – gemmer i denne browser.';localLoad();});
+  db.collection('attempts').limit(1000).onSnapshot(snap=>{
+   const d=snap.docs.map(x=>x.data());drawCounts(d.length,d.filter(x=>x.ok).length);
+  },()=>{});
  })();
+}
+async function recordAttempt(song,ok){
+ if(remote){try{await remote.attempt(song,ok);await remote.load()}catch(e){}return;}
+ if(shared){try{await shared.collection('attempts').add({song,ok,t:Date.now()});return}catch(e){}}
+ try{const a=JSON.parse(localStorage.getItem('ln-att')||'[]');a.push({ok});localStorage.setItem('ln-att',JSON.stringify(a))}catch(e){}
+ localCounts();
 }
 async function saveWin(name){
  const w={name:name.slice(0,24),song:wonSong,t:Date.now()};
